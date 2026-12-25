@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SLS STORE | People & Operations</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#111d36;--navy2:#1b2b4d;--orange:#f58220;--bg:#f4f6fa;--ink:#172033;--muted:#78839a;--line:#e7ebf2;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input{font:inherit}.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#101b35,#263d66)}.login{background:white;padding:32px;border-radius:20px;width:min(420px,100%);box-shadow:0 24px 70px #0004}.brand{font-weight:900;letter-spacing:.08em;color:var(--navy);font-size:22px}.brand span{color:var(--orange)}.muted{color:var(--muted)}label{display:block;margin:16px 0 7px;font-weight:650}input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;outline-color:var(--orange)}button{border:0;border-radius:10px;padding:12px 16px;background:var(--orange);color:white;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.login button{width:100%;margin-top:20px}.error{color:#b42318;margin-top:12px}
+.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:var(--navy);color:white;padding:24px 16px;display:flex;flex-direction:column}.sidebar .brand{color:white;padding:0 12px 28px}.nav-label{font-size:10px;color:#8290aa;letter-spacing:.16em;padding:18px 12px 8px}.nav button{display:block;width:100%;text-align:left;background:transparent;color:#c7d0e0;margin:3px 0;padding:12px;border-radius:9px;font-weight:600}.nav button.active,.nav button:hover{background:#ffffff18;color:white}.side-foot{margin-top:auto;color:#9aa8bf;font-size:12px;padding:12px}
+.main{margin-left:245px;padding:28px;max-width:1600px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:26px}.top h1{font-size:25px;margin:0}.top p{margin:6px 0 0;color:var(--muted)}.user{display:flex;align-items:center;gap:12px}.avatar{background:#fff0e3;color:#bd5a0b;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.card,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 3px 12px #14213b08}.card .label{color:var(--muted);font-weight:650}.metric{font-size:30px;font-weight:850;margin:12px 0 4px}.sub{font-size:12px;color:var(--muted)}.content-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:18px}.panel h2{font-size:16px;margin:0 0 16px}.notice{padding:14px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#9a4d0a;line-height:1.5;margin:18px 0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:700}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#eef2f7;color:#46546a;font-size:11px;font-weight:700}
+.page{display:none}.page.active{display:block}.empty{padding:32px;text-align:center;color:var(--muted)}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}.toolbar h2{margin:0}.secondary{background:var(--navy2)}.mobile-head{display:none}
+@media(max-width:900px){.sidebar{width:205px}.main{margin-left:205px;padding:20px}.cards{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.sidebar{position:static;width:auto;height:auto;padding:12px}.sidebar .brand{padding:4px 8px 12px}.nav{display:flex;overflow:auto;gap:5px}.nav-label,.side-foot{display:none}.nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.main{margin:0;padding:16px}.top{align-items:flex-start}.top h1{font-size:20px}.cards{gap:9px}.card{padding:14px}.metric{font-size:24px}.content-grid{margin-top:12px}.user .who{display:none}}
+</style>
+</head>
+<body>
+<section id="loginView" class="login-wrap"><div class="login"><div class="brand">SLS <span>STORE</span></div><p class="muted">PEOPLE & OPERATIONS · SECURE SIGN IN</p><form id="loginForm"><label>Email address</label><input id="email" type="email" autocomplete="username" required placeholder="Admin email"><label>Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your password"><button id="loginBtn">Sign in to HR</button><div id="loginError" class="error"></div></form></div></section>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">SLS <span>STORE</span><div style="font-size:10px;font-weight:600;color:#9eabc1;letter-spacing:.16em;margin-top:5px">PEOPLE & OPERATIONS</div></div><div class="nav-label">WORKSPACE</div><nav class="nav">
+<button class="active" data-page="dashboard">▦ Dashboard</button><button data-page="employees">♙ Employees</button><button data-page="attendance">◷ Attendance</button><button data-page="payroll">৳ Payroll & Salary</button><button data-page="overtime">⌁ Overtime</button><button data-page="reports">▤ Reports</button><button data-page="security">♧ Access & Security</button>
+</nav><div class="side-foot">SLS HR SUITE · PRIVATE WORKSPACE</div></aside>
+<main class="main"><header class="top"><div><h1 id="pageTitle">Dashboard</h1><p id="todayText">People & Operations overview</p></div><div class="user"><div class="avatar">HR</div><div class="who"><b id="userName">Administrator</b><div class="muted">System Admin</div></div><button class="secondary" id="logoutBtn">Sign out</button></div></header>
+<section class="page active" id="page-dashboard"><div class="cards">
+<div class="card"><div class="label">Total Employees</div><div class="metric" id="totalEmployees">—</div><div class="sub">Active employee records</div></div>
+<div class="card"><div class="label">Present Today</div><div class="metric" id="presentToday">—</div><div class="sub">Verified attendance records</div></div>
+<div class="card"><div class="label">Overtime Pending</div><div class="metric" id="pendingOT">—</div><div class="sub">Awaiting approval</div></div>
+<div class="card"><div class="label">Payroll Records</div><div class="metric" id="payrollCount">—</div><div class="sub">Saved payroll entries</div></div>
+</div><div class="content-grid"><div class="panel"><h2>Recent Attendance</h2><div id="recentAttendance" class="empty">Loading records…</div></div><div class="panel"><h2>System Status</h2><p><span class="pill">Connected to Supabase</span></p><p class="muted">Your HR workspace is separated from the public Store homepage.</p><div class="notice"><b>Fingerprint attendance:</b> Mobile biometric punch is not activated yet. A secure passkey challenge and server-side verification must be added before any punch can be marked verified.</div></div></div></section>
+<section class="page" id="page-employees"><div class="panel"><div class="toolbar"><h2>Employee Directory</h2><button id="reloadEmployees" class="secondary">Refresh</button></div><div id="employeesTable" class="empty">Loading employees…</div></div></section>
+<section class="page" id="page-attendance"><div class="panel"><h2>Attendance Records</h2><p class="muted">Verified records only. Fingerprint punch will be enabled after secure passkey verification is configured.</p><div id="attendanceTable" class="empty">Loading attendance…</div></div></section>
+<section class="page" id="page-payroll"><div class="panel"><h2>Payroll & Salary</h2><div id="payrollTable" class="empty">Loading payroll…</div></div></section>
+<section class="page" id="page-overtime"><div class="panel"><h2>Monthly Overtime</h2><div id="overtimeTable" class="empty">Loading overtime…</div></div></section>
+<section class="page" id="page-reports"><div class="panel"><h2>Reports & Analytics</h2><p class="muted">Live summaries will be calculated from saved attendance, overtime and payroll records.</p><div id="reportsText">Loading report data…</div></div></section>
+<section class="page" id="page-security"><div class="panel"><h2>Access & Security</h2><p>Signed-in account access is checked against <code>hr_profiles</code>.</p><div class="notice">Before inviting employees, the database Row Level Security policies must be reviewed to confirm that staff can only read their own records and administrators can manage HR data.</div><p class="muted">Never share a Supabase service-role key in this page. Only the publishable key is used by the browser.</p></div></section>
+</main></div>
+<script>
+const SUPABASE_URL = "https://tdkcypomnyhpiwsxdwml.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cBdneGbhsNk_8H5hBT7YoQ_tKy7lDsZ";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+const today = new Date().toLocaleDateString("en-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+$("todayText").textContent = today;
+function showError(message){$("loginError").textContent=message}
+async function loadApp(){
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");return}
+ const {data:profile,error:profileError}=await db.from("hr_profiles").select("full_name,role").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="admin"){await db.auth.signOut();$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");showError("This account is not authorized as an HR administrator.");return}
+ $("userName").textContent=profile.full_name||user.email||"Administrator";
+ $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");await refreshData();
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;showError("");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginBtn").disabled=false;if(error){showError(error.message);return}await loadApp()});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
+document.querySelectorAll("[data-page]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+btn.dataset.page));$("pageTitle").textContent=btn.textContent.trim()}));
+function table(rows,cols){if(!rows||!rows.length)return '<div class="empty">No records found.</div>';return '<div style="overflow:auto"><table><thead><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+String(r[c[0]]??"—").replace(/[&<>"]/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[s]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+async function fetchRows(name,fields,limit=100,order){let q=db.from(name).select(fields).limit(limit);if(order)q=q.order(order,{ascending:false});const {data,error}=await q;return {data:data||[],error}}
+async function refreshData(){
+ const [emp,att,ot,pay]=await Promise.all([fetchRows("hr_employees","employee_code,full_name,department,position,phone,active",500),fetchRows("hr_attendance","attendance_date,check_in,status,method,verified,employee_id",100,"attendance_date"),fetchRows("hr_overtime","work_date,hours,total_amount,approved,employee_id",100,"work_date"),fetchRows("hr_payroll","payroll_month,basic_salary,bonus,deduction,overtime_amount,net_salary,payment_status,employee_id",100,"payroll_month")]);
+ const errors=[emp,att,ot,pay].filter(x=>x.error);
+ $("totalEmployees").textContent=emp.data.filter(x=>x.active!==false).length;
+ const day=new Date().toISOString().slice(0,10);
+ $("presentToday").textContent=att.data.filter(x=>x.attendance_date===day&&x.verified===true).length;
+ $("pendingOT").textContent=ot.data.filter(x=>x.approved===false).length;
+ $("payrollCount").textContent=pay.data.length;
+ $("employeesTable").innerHTML=table(emp.data,[["employee_code","Employee ID"],["full_name","Name"],["department","Department"],["position","Position"],["phone","Phone"],["active","Active"]]);
+ $("attendanceTable").innerHTML=table(att.data,[["attendance_date","Date"],["check_in","Check In"],["status","Status"],["method","Method"],["verified","Verified"]]);
+ $("payrollTable").innerHTML=table(pay.data,[["payroll_month","Month"],["basic_salary","Basic"],["bonus","Bonus"],["deduction","Deduction"],["overtime_amount","OT"],["net_salary","Net Salary"],["payment_status","Payment"]]);
+ $("overtimeTable").innerHTML=table(ot.data,[["work_date","Date"],["hours","Hours"],["total_amount","Amount"],["approved","Approved"]]);
+ $("recentAttendance").innerHTML=table(att.data.slice(0,6),[["attendance_date","Date"],["check_in","Check In"],["status","Status"],["verified","Verified"]]);
+ $("reportsText").textContent="Employees: "+emp.data.length+" · Attendance records: "+att.data.length+" · Overtime records: "+ot.data.length+" · Payroll records: "+pay.data.length;
+ if(errors.length){const msg=errors.map(x=>x.error.message).join(" | ");$("recentAttendance").insertAdjacentHTML("beforeend",'<p class="error">Some database queries need policy/schema review: '+msg.replace(/[&<>]/g,"")+'</p>')}
+}
+$("reloadEmployees").addEventListener("click",refreshData);
+db.auth.onAuthStateChange((_event,session)=>{if(!session){$("appView").classList.add("hidden");$("loginView").classList.remove("hidden")}});
+loadApp();
+</script>
+</body></html>
