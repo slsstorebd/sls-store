@@ -45,12 +45,23 @@ const today = new Date().toLocaleDateString("en-BD",{weekday:"long",year:"numeri
 $("todayText").textContent = today;
 function showError(message){$("loginError").textContent=message}
 async function loadApp(){
- const {data:{user},error}=await db.auth.getUser();
- if(error||!user){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");return}
- const {data:profile,error:profileError}=await db.from("hr_profiles").select("full_name,role").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="admin"){await db.auth.signOut();$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");showError("This account is not authorized as an HR administrator.");return}
- $("userName").textContent=profile.full_name||user.email||"Administrator";
- $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");await refreshData();
+ $("loginView").classList.remove("hidden");
+ $("appView").classList.add("hidden");
+ showError("Checking administrator access...");
+ try{
+  const {data:{user},error}=await db.auth.getUser();
+  if(error){showError("Login session check failed: "+error.message);return}
+  if(!user){showError("Please sign in again.");return}
+  const {data:profile,error:profileError}=await db.from("hr_profiles").select("full_name,role").eq("id",user.id).maybeSingle();
+  if(profileError){showError("Admin profile database error: "+profileError.message);return}
+  if(!profile){showError("Admin profile row was not found for this login. Check hr_profiles.id.");return}
+  if(String(profile.role||"").trim().toLowerCase()!=="admin"){showError("This account role is '"+String(profile.role||"empty")+"', not admin.");return}
+  $("userName").textContent=profile.full_name||user.email||"Administrator";
+  $("loginView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  showError("");
+  await refreshData();
+ }catch(err){showError("HR login error: "+(err?.message||String(err)))}
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;showError("");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginBtn").disabled=false;if(error){showError(error.message);return}await loadApp()});
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
