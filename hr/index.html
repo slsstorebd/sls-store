@@ -31,25 +31,15 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 </div><div class="content-grid"><div class="panel"><h2>Recent Attendance</h2><div id="recentAttendance" class="empty">Loading records…</div></div><div class="panel"><h2>System Status</h2><p><span class="pill">Connected to Supabase</span></p><p class="muted">Your HR workspace is separated from the public Store homepage.</p><div class="notice"><b>Fingerprint attendance:</b> Mobile biometric punch is not activated yet. A secure passkey challenge and server-side verification must be added before any punch can be marked verified.</div></div></div></section>
 <section class="page" id="page-employees"><div class="panel"><div class="toolbar"><h2>Employee Directory</h2><div style="display:flex;gap:8px"><button id="reloadEmployees" class="secondary">Refresh</button><button id="addEmployeeBtn">+ Add Employee</button></div></div><div id="employeeMessage" class="muted" role="status"></div><div id="employeesTable" class="empty">Loading employees…</div></div><div id="employeeModal" class="login-wrap hidden" style="position:fixed;inset:0;z-index:20;background:#101b3588"><div class="login" style="max-height:90vh;overflow:auto"><div class="toolbar"><h2 style="margin:0">Add New Employee</h2><button type="button" id="closeEmployeeModal" class="secondary">Close</button></div><form id="employeeForm"><label>Employee ID *</label><input id="empCode" required maxlength="40" placeholder="e.g. SLS-001"><label>Full Name *</label><input id="empName" required maxlength="120" placeholder="Employee full name"><label>Department</label><input id="empDepartment" maxlength="80" placeholder="Department"><label>Position</label><input id="empPosition" maxlength="80" placeholder="Job title"><label>Phone</label><input id="empPhone" maxlength="30" placeholder="Phone number"><label>Monthly Salary (BDT)</label><input id="empSalary" type="number" min="0" step="0.01" value="0"><div id="employeeFormError" class="error"></div><button id="saveEmployeeBtn" type="submit">Save Employee</button></form></div></div></section>
 <section class="page" id="page-attendance">
-<div class="panel">
- <div class="toolbar"><h2>Camera Check & Admin Approval</h2><span class="pill">Admin controlled</span></div>
- <div class="notice"><b>Important:</b> মোবাইল ক্যামেরা আঙুলের ছবি তুলতে পারে, কিন্তু ছবির মাধ্যমে আসল fingerprint match করতে পারে না। এখানে Admin কর্মচারীর পরিচয় নিজে যাচাই করে Attendance অনুমোদন করবেন। আঙুলের ছবি ডাটাবেজে সংরক্ষণ করা হবে না।</div>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;align-items:start">
-  <div><label for="punchEmployee">Select Employee</label><select id="punchEmployee" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:white"><option value="">Loading employees…</option></select>
-   <div style="display:flex;gap:8px;margin:14px 0;flex-wrap:wrap"><button type="button" id="startCameraBtn">Open Camera</button><button type="button" class="secondary" id="captureFingerBtn" disabled>Capture Finger Photo</button></div>
-   <video id="fingerVideo" autoplay playsinline muted style="width:100%;max-width:420px;background:#111;border-radius:12px;min-height:170px;object-fit:cover"></video>
-   <canvas id="fingerCanvas" class="hidden"></canvas>
-   <img id="fingerPreview" alt="Captured fingertip preview" class="hidden" style="width:100%;max-width:420px;border-radius:12px;margin-top:10px">
-   <p id="cameraMessage" class="muted" role="status">Camera access requires HTTPS and your permission.</p>
-  </div>
-  <div><h3 style="margin-top:0">Admin verification</h3><p class="muted">কর্মচারীর পরিচয় ও উপস্থিতি নিজে যাচাই করুন। ছবি শুধু এই স্ক্রিনে সাময়িক দেখা যাবে; কোথাও আপলোড হবে না।</p>
-   <label style="display:flex;align-items:center;gap:9px;font-weight:600"><input id="adminConfirmCheck" type="checkbox" style="width:auto"> আমি কর্মচারীর পরিচয় ও উপস্থিতি যাচাই করেছি</label>
-   <button type="button" id="approveAttendanceBtn" style="margin-top:16px" disabled>Approve & Save Attendance</button>
-   <p id="attendanceActionMessage" class="muted" role="status"></p>
-  </div>
+ <div class="panel">
+  <div class="toolbar"><h2>Fingerprint Attendance</h2><span class="pill">Hardware integration pending</span></div>
+  <div class="notice"><b>গুরুত্বপূর্ণ:</b> এই Admin মোবাইলের নিজস্ব fingerprint sensor দিয়ে অন্য কর্মচারীদের আলাদা fingerprint নিবন্ধন বা শনাক্ত করা যায় না। তাই ক্যামেরা দিয়ে আঙুলের ছবি, manual approval, বা ভুয়া biometric punch ব্যবহার করা হচ্ছে না।</div>
+  <h3>প্রয়োজনীয় ডিভাইস</h3>
+  <p class="muted">একটি compatible external fingerprint scanner / attendance terminal লাগবে, যেটি employee template match করে এবং Android/Chrome বা server API/SDK দিয়ে ফলাফল দিতে পারে। ডিভাইসের model ও SDK/API documentation যাচাইয়ের পরই registration এবং punch সংযোগ করা যাবে।</p>
+  <div class="notice"><b>বর্তমান অবস্থা:</b> Fingerprint Registration ও Punch এখনো চালু নয়। Hardware integration সম্পন্ন এবং পরীক্ষা না হওয়া পর্যন্ত কোনো attendance-কে fingerprint verified হিসেবে দেখানো হবে না।</div>
+  <p id="fingerprintSetupMessage" class="muted">পরবর্তী ধাপ: scanner-এর brand ও exact model নিশ্চিত করা।</p>
  </div>
-</div>
-<div class="panel" style="margin-top:16px"><h2>Attendance Records</h2><p class="muted">Camera-assisted attendance approved by Admin. This is not biometric fingerprint verification.</p><div id="attendanceTable" class="empty">Loading attendance…</div></div>
+ <div class="panel" style="margin-top:16px"><h2>Attendance Records</h2><p class="muted">এখানে সংরক্ষিত attendance record দেখানো হবে। Fingerprint verification সক্রিয় হওয়ার আগে পুরোনো/manual record-কে biometric verified বলা হবে না।</p><div id="attendanceTable" class="empty">Loading attendance…</div></div>
 </section>
 <section class="page" id="page-payroll"><div class="panel"><h2>Payroll & Salary</h2><div id="payrollTable" class="empty">Loading payroll…</div></div></section>
 <section class="page" id="page-overtime"><div class="panel"><h2>Monthly Overtime</h2><div id="overtimeTable" class="empty">Loading overtime…</div></div></section>
@@ -108,50 +98,6 @@ async function refreshData(){
  if(errors.length){const msg=errors.map(x=>x.error.message).join(" | ");$("recentAttendance").insertAdjacentHTML("beforeend",'<p class="error">Some database queries need policy/schema review: '+msg.replace(/[&<>]/g,"")+'</p>')}
 }
 
-let cameraStream=null, fingerCaptured=false;
-async function loadPunchEmployees(){
- const sel=$("punchEmployee");
- const {data,error}=await db.from("hr_employees").select("id,employee_code,full_name,active").eq("active",true).order("full_name");
- if(error){sel.innerHTML='<option value="">Could not load employees</option>';$("cameraMessage").textContent=error.message;return}
- sel.innerHTML='<option value="">Choose employee…</option>'+data.map(e=>'<option value="'+e.id+'">'+String(e.employee_code||"").replace(/[&<>\"]/g,"")+' — '+String(e.full_name||"").replace(/[&<>\"]/g,"")+'</option>').join("");
-}
-async function startFingerCamera(){
- try{
-  if(!navigator.mediaDevices?.getUserMedia)throw new Error("এই ব্রাউজারে Camera API পাওয়া যায়নি। HTTPS-এ Chrome দিয়ে খুলুন।");
-  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
-  $("fingerVideo").srcObject=cameraStream;$("captureFingerBtn").disabled=false;$("cameraMessage").textContent="Camera চালু হয়েছে। কর্মচারীর আঙুল ক্যামেরার সামনে ধরুন।";
- }catch(e){$("cameraMessage").textContent="Camera চালু হয়নি: "+(e.message||e)}
-}
-function captureFingerPhoto(){
- const v=$("fingerVideo"),canvas=$("fingerCanvas");
- if(!cameraStream||!v.videoWidth){$("cameraMessage").textContent="আগে Camera চালু করুন এবং ভিডিও আসা পর্যন্ত অপেক্ষা করুন।";return}
- canvas.width=v.videoWidth;canvas.height=v.videoHeight;canvas.getContext("2d").drawImage(v,0,0);
- $("fingerPreview").src=canvas.toDataURL("image/jpeg",0.75);$("fingerPreview").classList.remove("hidden");
- fingerCaptured=true;$("cameraMessage").textContent="ছবি শুধু এই ডিভাইসে সাময়িকভাবে দেখা যাচ্ছে; ডাটাবেজে সেভ হবে না। যাচাই শেষে Admin Approval দিন।";
-}
-function updateApproveState(){$("approveAttendanceBtn").disabled=!(fingerCaptured&&$("punchEmployee").value&&$("adminConfirmCheck").checked)}
-$("startCameraBtn").addEventListener("click",startFingerCamera);
-$("captureFingerBtn").addEventListener("click",captureFingerPhoto);
-$("punchEmployee").addEventListener("change",updateApproveState);
-$("adminConfirmCheck").addEventListener("change",updateApproveState);
-$("approveAttendanceBtn").addEventListener("click",async()=>{
- const btn=$("approveAttendanceBtn"),employeeId=$("punchEmployee").value;
- if(!employeeId||!fingerCaptured||!$("adminConfirmCheck").checked)return;
- btn.disabled=true;$("attendanceActionMessage").textContent="Saving attendance…";
- try{
-  const now=new Date(),date=now.toISOString().slice(0,10);
-  const {data:existing,error:checkError}=await db.from("hr_attendance").select("id").eq("employee_id",employeeId).eq("attendance_date",date).limit(1);
-  if(checkError)throw checkError;
-  if(existing&&existing.length)throw new Error("এই কর্মচারীর আজকের Attendance ইতিমধ্যে আছে।");
-  const {error}=await db.from("hr_attendance").insert({employee_id:employeeId,attendance_date:date,check_in:now.toISOString(),status:"present",method:"camera_admin_approval",verified:true});
-  if(error)throw error;
-  $("attendanceActionMessage").textContent="Attendance Admin approval-এ সংরক্ষিত হয়েছে।";
-  $("adminConfirmCheck").checked=false;$("punchEmployee").value="";$("fingerPreview").src="";$("fingerPreview").classList.add("hidden");fingerCaptured=false;
-  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$("fingerVideo").srcObject=null;$("captureFingerBtn").disabled=true}
-  await refreshData();await loadPunchEmployees();
- }catch(e){$("attendanceActionMessage").textContent="সংরক্ষণ হয়নি: "+(e.message||e);btn.disabled=false}
- updateApproveState();
-});
 $("reloadEmployees").addEventListener("click",refreshData);
 
 db.auth.onAuthStateChange((_event,session)=>{if(!session){$("appView").classList.add("hidden");$("loginView").classList.remove("hidden")}});
