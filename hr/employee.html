@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SLS STORE | Employee Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#172033;font:15px system-ui, sans-serif}.wrap{max-width:720px;margin:35px auto;padding:16px}.card{background:white;border:1px solid #e5e9f0;border-radius:16px;padding:24px;box-shadow:0 8px 28px #15213a0c}.brand{font-weight:900;font-size:22px;color:#172544}.brand span{color:#f58220}.muted{color:#748097}.field{margin:16px 0}label{display:block;font-weight:700;margin-bottom:7px}input{width:100%;padding:13px;border:1px solid #dce2eb;border-radius:9px;font:inherit}button{background:#f58220;color:white;border:0;border-radius:9px;padding:12px 18px;font-weight:750;font:inherit;cursor:pointer}button.secondary{background:#203253}button:disabled{opacity:.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:13px;line-height:1.55}.hidden{display:none!important}.msg{margin-top:12px;color:#12643b}.err{color:#b42318}@media(max-width:560px){.grid{grid-template-columns:1fr}.wrap{margin:12px auto}.card{padding:18px}}
+</style></head><body><main class="wrap"><section class="card"><div class="brand">SLS <span>STORE</span></div><p class="muted">EMPLOYEE SELF-SERVICE PORTAL</p>
+<div id="login"><h2>Employee Login</h2><form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div><button id="loginBtn">Sign in</button><p id="loginMsg" class="err"></p></form></div>
+<div id="profile" class="hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>My Profile</h2><button id="logout" class="secondary">Sign out</button></div><p class="muted" id="empIdentity"></p>
+<div class="notice">আপনি শুধু নিজের নাম, ফোন নম্বর ও ঠিকানা পরিবর্তন করতে পারবেন। Salary, Attendance, Deduction, Bonus ও Overtime Admin নিয়ন্ত্রণ করবেন।</div>
+<form id="profileForm"><div class="field"><label>Employee ID</label><input id="empCode" disabled></div><div class="field"><label>Full Name</label><input id="fullName" maxlength="120" required></div><div class="grid"><div class="field"><label>Phone</label><input id="phone" maxlength="30"></div><div class="field"><label>Address</label><input id="address" maxlength="250"></div></div><button id="saveBtn">Save My Profile</button><p id="saveMsg"></p></form>
+</div></section></main>
+<script>
+const db=window.supabase.createClient("https://tdkcypomnyhpiwsxdwml.supabase.co","sb_publishable_cBdneGbhsNk_8H5hBT7YoQ_tKy7lDsZ");
+const $=id=>document.getElementById(id);
+let employeeId=null;
+async function loadProfile(){
+ const {data:{user},error:authErr}=await db.auth.getUser();
+ if(authErr||!user){$("login").classList.remove("hidden");$("profile").classList.add("hidden");return}
+ const {data:profile,error:pErr}=await db.from("hr_profiles").select("role,full_name").eq("id",user.id).maybeSingle();
+ if(pErr){$("loginMsg").textContent=pErr.message;return}
+ if(!profile||String(profile.role||"").toLowerCase()!=="employee"){$("login").classList.remove("hidden");$("profile").classList.add("hidden");$("loginMsg").textContent="এই অ্যাকাউন্ট Employee Portal-এর জন্য অনুমোদিত নয়। Admin-এর সঙ্গে যোগাযোগ করুন।";return}
+ const {data:emp,error}=await db.from("hr_employees").select("id,employee_code,full_name,phone,address").eq("auth_user_id",user.id).maybeSingle();
+ if(error||!emp){$("login").classList.remove("hidden");$("loginMsg").textContent=error?error.message:"এই Login-এর সঙ্গে Employee record যুক্ত নেই। Admin-কে auth_user_id যুক্ত করতে বলুন।";return}
+ employeeId=emp.id;$("empIdentity").textContent=profile.full_name||user.email;
+ $("empCode").value=emp.employee_code||"";$("fullName").value=emp.full_name||"";$("phone").value=emp.phone||"";$("address").value=emp.address||"";
+ $("login").classList.add("hidden");$("profile").classList.remove("hidden");
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginMsg").textContent="";const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginBtn").disabled=false;if(error){$("loginMsg").textContent=error.message;return}await loadProfile()});
+$("profileForm").addEventListener("submit",async e=>{e.preventDefault();if(!employeeId)return;$("saveBtn").disabled=true;$("saveMsg").textContent="Saving…";$("saveMsg").className="muted";const {error}=await db.from("hr_employees").update({full_name:$("fullName").value.trim(),phone:$("phone").value.trim()||null,address:$("address").value.trim()||null}).eq("id",employeeId);$("saveBtn").disabled=false;if(error){$("saveMsg").textContent="Save হয়নি: "+error.message;$("saveMsg").className="err"}else{$("saveMsg").textContent="আপনার প্রোফাইল আপডেট হয়েছে।";$("saveMsg").className="msg"}});
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
+db.auth.onAuthStateChange((_e,s)=>{if(!s){$("profile").classList.add("hidden");$("login").classList.remove("hidden")}});
+loadProfile();
+</script></body></html>
